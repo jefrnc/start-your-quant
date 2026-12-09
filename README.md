@@ -12,7 +12,7 @@ Learn quantitative trading in a structured way, at your own pace, with real exam
 
 ## ⚠️ Disclaimer
 
-This repository reflects my personal learning journey in quantitative trading. The ideas and concepts come from **my experience studying courses, attending seminars and talks, reading books, and practicing in the markets**. For several academic and technical topics, I used AI tools (Perplexity, Claude, ChatGPT) to help me develop and articulate my thoughts more completely — but the core ideas, structure, and trading perspective are my own.
+This repository reflects my personal learning journey in quantitative trading. The ideas and concepts come from **my experience studying courses, attending seminars and talks, reading books, and practicing in the markets**.
 
 It's a starting point, not an absolute truth.
 

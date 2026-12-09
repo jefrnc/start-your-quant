@@ -12,7 +12,7 @@ Aprende trading cuantitativo de forma estructurada, a tu propio ritmo, con ejemp
 
 ## ⚠️ Disclaimer
 
-Este repositorio refleja mi camino personal aprendiendo trading cuantitativo. Las ideas y conceptos vienen de **mi experiencia estudiando cursos, asistiendo a seminarios y charlas, leyendo libros, y practicando en los mercados**. Para varios temas académicos y técnicos, usé herramientas de IA (Perplexity, Claude, ChatGPT) para ayudarme a desarrollar y articular mis ideas de manera más completa — pero las ideas centrales, la estructura y la perspectiva de trading son mías.
+Este repositorio refleja mi camino personal aprendiendo trading cuantitativo. Las ideas y conceptos vienen de **mi experiencia estudiando cursos, asistiendo a seminarios y charlas, leyendo libros, y practicando en los mercados**.
 
 Es un punto de partida, no una verdad absoluta.
 
