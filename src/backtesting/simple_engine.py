@@ -176,7 +176,12 @@ class SimpleBacktester:
         volatility = equity_df['returns'].std() * np.sqrt(252) * 100
         
         # Sharpe ratio (asumiendo tasa libre de riesgo = 0)
-        sharpe_ratio = equity_df['returns'].mean() / equity_df['returns'].std() * np.sqrt(252)
+        # Sin operaciones la curva es plana y el desvío es 0: el ratio no está definido
+        returns_std = equity_df['returns'].std()
+        if returns_std and not np.isnan(returns_std):
+            sharpe_ratio = equity_df['returns'].mean() / returns_std * np.sqrt(252)
+        else:
+            sharpe_ratio = 0.0
         
         # Maximum drawdown
         rolling_max = equity_df['portfolio_value'].expanding().max()
@@ -185,6 +190,9 @@ class SimpleBacktester:
         
         # Estadísticas de trades
         completed_trades = [t for t in self.portfolio.trades if t.pnl is not None]
+        # Entradas que nunca recibieron señal de salida: su resultado no está
+        # realizado, pero sí impacta en el valor del portafolio (mark-to-market)
+        open_trades = [t for t in self.portfolio.trades if t.pnl is None]
         winning_trades = len([t for t in completed_trades if t.pnl > 0])
         total_trades = len(completed_trades)
         win_rate = (winning_trades / total_trades * 100) if total_trades > 0 else 0
@@ -198,6 +206,7 @@ class SimpleBacktester:
             'sharpe_ratio': sharpe_ratio,
             'max_drawdown_percent': max_drawdown,
             'total_trades': total_trades,
+            'open_trades': len(open_trades),
             'winning_trades': winning_trades,
             'win_rate_percent': win_rate,
             'avg_win': avg_win,
@@ -267,6 +276,7 @@ def example_usage():
     print(f"Sharpe Ratio: {results['sharpe_ratio']:.2f}")
     print(f"Máximo Drawdown: {results['max_drawdown_percent']:.2f}%")
     print(f"Total de Trades: {results['total_trades']}")
+    print(f"Posiciones abiertas al final: {results['open_trades']}")
     print(f"Tasa de Acierto: {results['win_rate_percent']:.2f}%")
     print(f"Ganancia Promedio: ${results['avg_win']:.2f}")
     print(f"Pérdida Promedio: ${results['avg_loss']:.2f}")

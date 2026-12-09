@@ -9,7 +9,18 @@ import requests
 from typing import Dict, List, Optional, Union
 from datetime import datetime, timedelta
 import json
+import zlib
 from abc import ABC, abstractmethod
+
+
+def _stable_seed(symbol: str, offset: int = 0) -> int:
+    """
+    Semilla determinística a partir del símbolo.
+
+    hash() de Python cambia en cada ejecución para strings (PYTHONHASHSEED),
+    así que no sirve para generar datos simulados reproducibles.
+    """
+    return (zlib.crc32(symbol.encode('utf-8')) + offset) % 2**32
 
 
 class DataSource(ABC):
@@ -57,7 +68,7 @@ class YahooFinanceAPI(DataSource):
         # Filtrar solo días de semana (trading days)
         dates = dates[dates.dayofweek < 5]
         
-        np.random.seed(hash(symbol) % 2**32)  # Semilla basada en el símbolo
+        np.random.seed(_stable_seed(symbol))  # Semilla basada en el símbolo
         
         # Generar precios simulados con tendencia
         n_days = len(dates)
@@ -124,7 +135,7 @@ class AlphaVantageAPI(DataSource):
         dates = dates[dates.dayofweek < 5]
         
         # Usar semilla diferente para Alpha Vantage
-        np.random.seed((hash(symbol) + 12345) % 2**32)
+        np.random.seed(_stable_seed(symbol, 12345))
         
         n_days = len(dates)
         returns = np.random.normal(0.0005, 0.018, n_days)

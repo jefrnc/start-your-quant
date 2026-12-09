@@ -162,6 +162,7 @@ class AdvancedTradingStrategy:
         # Inicializar señales
         signals_df['Signal'] = 0
         signals_df['Entry_Reason'] = ''
+        signals_df['Exit_Reason'] = ''
         signals_df['Position_Size'] = 0
         
         # Condiciones de entrada
@@ -228,6 +229,60 @@ class AdvancedTradingStrategy:
                     
                     signals_df.at[signals_df.index[i], 'Position_Size'] = position_size
         
+        return self._apply_exit_rules(signals_df)
+    
+    def _apply_exit_rules(self, signals_df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Convierte las entradas en operaciones completas aplicando las
+        condiciones de salida de la configuración (profit target, stop loss
+        y trailing stop), evaluadas sobre el precio de cierre.
+        
+        Mantiene una sola posición a la vez: mientras hay una posición
+        abierta, las nuevas señales de entrada se descartan.
+        
+        Args:
+            signals_df: DataFrame con la columna 'Signal' de entradas (1)
+            
+        Returns:
+            El mismo DataFrame con salidas marcadas como -1 y su motivo
+        """
+        exit_cfg = self.config['exit_conditions']
+        in_position = False
+        entry_price = 0.0
+        peak_price = 0.0
+        
+        for idx in signals_df.index:
+            close = signals_df.at[idx, 'Close']
+            
+            if not in_position:
+                if signals_df.at[idx, 'Signal'] == 1:
+                    in_position = True
+                    entry_price = close
+                    peak_price = close
+                continue
+            
+            # Con posición abierta no se acumulan entradas
+            if signals_df.at[idx, 'Signal'] == 1:
+                signals_df.at[idx, 'Signal'] = 0
+                signals_df.at[idx, 'Entry_Reason'] = ''
+                signals_df.at[idx, 'Position_Size'] = 0
+            
+            peak_price = max(peak_price, close)
+            exit_reason = ''
+            
+            if close >= entry_price * (1 + exit_cfg['profit_target']):
+                exit_reason = 'Profit_Target'
+            elif close <= entry_price * (1 - exit_cfg['stop_loss']):
+                exit_reason = 'Stop_Loss'
+            elif (exit_cfg.get('trailing_stop') and
+                  close <= peak_price * (1 - exit_cfg['trailing_percent'])):
+                exit_reason = 'Trailing_Stop'
+            
+            if exit_reason:
+                signals_df.at[idx, 'Signal'] = -1
+                signals_df.at[idx, 'Exit_Reason'] = exit_reason
+                in_position = False
+        
         return signals_df
     
     def run_complete_analysis(self, symbol: str, start_date: str, end_date: str):
@@ -260,12 +315,17 @@ class AdvancedTradingStrategy:
         print("\n3. Generando señales de trading...")
         signals = self.generate_signals(data)
         trade_signals = signals[signals['Signal'] != 0]
-        print(f"   Señales generadas: {len(trade_signals)}")
+        entries = trade_signals[trade_signals['Signal'] == 1]
+        exits = trade_signals[trade_signals['Signal'] == -1]
+        print(f"   Señales generadas: {len(entries)} entradas, {len(exits)} salidas")
         
         if len(trade_signals) > 0:
             print("\n   Últimas 3 señales:")
             for idx, row in trade_signals.tail(3).iterrows():
-                print(f"   {idx.date()}: {row['Entry_Reason']} - ${row['Close']:.2f}")
+                if row['Signal'] == 1:
+                    print(f"   {idx.date()}: ENTRADA {row['Entry_Reason']} - ${row['Close']:.2f}")
+                else:
+                    print(f"   {idx.date()}: SALIDA {row['Exit_Reason']} - ${row['Close']:.2f}")
         
         # 4. Backtest básico
         print("\n4. Ejecutando backtest...")
@@ -279,8 +339,12 @@ class AdvancedTradingStrategy:
         print(f"   Retorno Total: {results['total_return_percent']:.2f}%")
         print(f"   Sharpe Ratio: {results['sharpe_ratio']:.2f}")
         print(f"   Máximo Drawdown: {results['max_drawdown_percent']:.2f}%")
-        print(f"   Trades ejecutados: {results['total_trades']}")
-        print(f"   Tasa de acierto: {results['win_rate_percent']:.2f}%")
+        print(f"   Trades cerrados: {results['total_trades']}")
+        print(f"   Posiciones abiertas al final: {results['open_trades']}")
+        if results['total_trades'] > 0:
+            print(f"   Tasa de acierto: {results['win_rate_percent']:.2f}%")
+        else:
+            print("   Tasa de acierto: n/a (sin trades cerrados)")
         
         return {
             'data': data,
@@ -329,7 +393,9 @@ def main():
     # Ejecutar análisis
     results = strategy.run_complete_analysis(
         symbol="AAPL",
-        start_date="2023-01-01",
+        # Varios años: con las tres condiciones de entrada exigidas a la vez
+        # las señales son poco frecuentes
+        start_date="2019-01-01",
         end_date="2023-12-31"
     )
     
