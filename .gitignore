@@ -38,6 +38,8 @@ data/raw/
 data/historical/
 data/cache/
 *.csv
+# Datos de ejemplo versionados para los scripts de métricas
+!scripts/strategy-metrics/sample_trades.csv
 *.pickle
 *.pkl
 *.h5

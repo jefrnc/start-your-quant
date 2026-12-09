@@ -120,16 +120,16 @@ src/
 git clone https://github.com/jefrnc/start-your-quant.git
 cd start-your-quant
 
-# Instalar dependencias mínimas para los ejemplos de src/
-pip install pandas numpy matplotlib requests
+# Instalar dependencias mínimas para los ejemplos de src/ y los scripts de métricas
+pip install pandas numpy matplotlib seaborn requests
 
-# Ejecutar el ejemplo integrado
-cd src/examples && python complete_strategy_example.py
+# Ejecutar el ejemplo integrado (precios simulados, misma salida en cada corrida)
+python src/examples/complete_strategy_example.py
 
-# Calculadoras de métricas
-python scripts/strategy-metrics/sharpe-calculator/calculate_sharpe.py
-python scripts/strategy-metrics/max-drawdown/calculate_drawdown.py
-python scripts/strategy-metrics/profit-factor/calculate_profit_factor.py
+# Calculadoras de métricas, sobre los trades de ejemplo incluidos (datos sintéticos)
+python scripts/strategy-metrics/sharpe-calculator/calculate_sharpe.py --trades scripts/strategy-metrics/sample_trades.csv
+python scripts/strategy-metrics/max-drawdown/calculate_drawdown.py --trades scripts/strategy-metrics/sample_trades.csv
+python scripts/strategy-metrics/profit-factor/calculate_profit_factor.py --trades scripts/strategy-metrics/sample_trades.csv
 ```
 
 ### Vista previa local del sitio (Jekyll)

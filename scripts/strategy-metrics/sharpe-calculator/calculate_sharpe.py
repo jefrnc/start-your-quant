@@ -298,6 +298,10 @@ def main():
 
     args = parser.parse_args()
 
+    if not args.returns and not args.trades:
+        print("Error: Debe proporcionar --returns o --trades")
+        return 1
+
     # Inicializar calculadora
     calc = SharpeCalculator(risk_free_rate=args.rf_rate)
 
